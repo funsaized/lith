@@ -1,0 +1,14 @@
+{
+  "name": "integration-35-banner",
+  "description": "A single headline on an 8:1 banner should reach the provider without aspect substitution.",
+  "style": "B",
+  "model": "nano-banana-3",
+  "n": 1,
+  "brief": {
+    "topic": "Dill Pickles and all things great about them",
+    "headline": "DILL PICKLES",
+    "icon": "lightning",
+    "aspect": "8:1",
+    "sections": []
+  }
+}

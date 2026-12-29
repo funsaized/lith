@@ -1,7 +1,7 @@
 # Lith
 
 Lith renders a short brief into a style-locked image-generation prompt, calls
-xAI, OpenAI, or MiniMax through one inspectable provider layer, then validates
+the selected model through one inspectable provider layer, then validates
 and publishes the image that comes back. An optional offline SVG path renders
 authored text directly for family B posters.
 
@@ -68,7 +68,7 @@ again, in your frame, saying the words you wrote.
 | "same style as last time," from memory | Seven fixed families in `styles.json` — template, negative prompt, palette, default aspect, all data |
 | You get whatever ratio the provider felt like | Aspect resolves explicit → content shape → family default → per-model clamp, and `lith-print --strict` measures the delivered file and exits nonzero when it drifted |
 | The prompt lives in chat scrollback | A JSON recipe re-renders byte-identically with the same Lith version and templates, to a deterministic output path |
-| One vendor's SDK and payload shape | One `ImageRequest` across xAI, OpenAI and MiniMax, with the exact body inspectable before you spend |
+| One vendor's SDK and payload shape | One `ImageRequest` across image providers, with the exact body inspectable before you spend |
 
 That last row is not hypothetical. Two sweeps of the 34-recipe testbed once ran
 through a bridge that took `prompt` and silently dropped `model`, `n`, and
@@ -248,7 +248,7 @@ lith-plate --topic TEXT --style {A..G} --headline TEXT [options]
 | `--topic` | str | — | One-sentence brief. Required without `--recipe`. |
 | `--style` | `A`–`G` | — | Style family. Required without `--recipe`. |
 | `--headline` | str | — | In-image headline. Required without `--recipe`. |
-| `--aspect` | provider ratio union | family default | One of `1:1` `3:4` `4:3` `9:16` `16:9` `2:3` `3:2` `9:19.5` `19.5:9` `9:20` `20:9` `1:2` `2:1` `21:9` `auto`. Use a concrete ratio for `lith-press`. |
+| `--aspect` | provider ratio union | family default | One of `1:1` `3:4` `4:3` `9:16` `16:9` `2:3` `3:2` `9:19.5` `19.5:9` `9:20` `20:9` `1:2` `2:1` `21:9` `4:5` `5:4` `1:4` `4:1` `1:8` `8:1` `auto`. Use a concrete ratio for `lith-press`. |
 | `--icon` | str | `gear` | Motif substituted into `{icon}`. |
 | `--n` | int | `4` | Candidate count recorded in the envelope. |
 | `--seed` | int | `None` | Seed recorded in the envelope. |
@@ -279,11 +279,11 @@ Exit codes: `0` on success, `2` on an argparse error (including a missing
 
 ### `lith-press`
 
-Turns a rendered recipe into real candidate bytes through xAI, OpenAI, or
-MiniMax. Inspect the route and exact provider payload before spending money.
+Turns a rendered recipe into candidate images. Inspect the route and exact
+provider payload before spending money.
 
 ```
-lith-press --recipe PATH [--out DIR] [--n N] [--resolution {1k,2k}]
+lith-press --recipe PATH [--out DIR] [--n N] [--resolution {1k,2k,4k,8k}]
           [--quality {low,medium,high}] [--seed N]
           [--dry-run | --check | --auth] [--emit-json]
 ```
@@ -292,8 +292,8 @@ lith-press --recipe PATH [--out DIR] [--n N] [--resolution {1k,2k}]
 |---|---|---|---|
 | `--recipe` | path | — | Recipe to render and call. Required except with `--auth`. |
 | `--out` | directory | recipe's output directory | Candidate directory. Files are `{family_key}_{slug}-c{index}.{ext}`. |
-| `--n` | int | recipe `n` | Overrides the candidate count for this call. Provider maxima are xAI/OpenAI 10 and MiniMax 9. |
-| `--resolution` | `1k` `2k` | — | xAI resolution. Other adapters report it in `unsupported`. |
+| `--n` | int | recipe `n` | Overrides the candidate count for this call. At most 10 for xAI/OpenAI, 9 for MiniMax and 1 for Nano Banana 3. |
+| `--resolution` | `1k` `2k` `4k` `8k` | — | xAI accepts 1k and 2k. Nano Banana 3 accepts all four. Other adapters report 1k and 2k in `unsupported`. |
 | `--quality` | `low` `medium` `high` | — | OpenAI quality. Other adapters report it in `unsupported`. |
 | `--seed` | int | — | MiniMax seed. Other adapters report it in `unsupported`. |
 | `--dry-run` | flag | off | Print the exact provider URL, redacted headers, request body, and unsupported fields; make no call. |
@@ -310,9 +310,20 @@ the same metadata plus the provider's raw response.
 Credentials resolve in this order: shell environment, the recipe repository's
 `.env`, `~/.hermes/.env`, then compatible OAuth entries in
 `~/.hermes/auth.json`. The strict variable names are `XAI_API_KEY`,
-`OPENAI_API_KEY`, and `MINIMAX_API_KEY`; copy [`.env.example`](.env.example) for
+`OPENAI_API_KEY`, `MINIMAX_API_KEY`, and `DEFTROUTER_API_KEY`. Copy [`.env.example`](.env.example) for
 a repo-local setup. A repo `.env` is ignored by Git. `lith-press --auth` shows
 which tier won.
+
+For an 8:1 banner or a 1:8 strip, choose `nano-banana-3` via Deftrouter and
+set `"n": 1` in the recipe. The default resolution is 2K. Higher resolutions
+can change the price. Preview an 8K request without a key or a charge:
+
+```bash
+lith-press --recipe recipes/integration/35-banner.json --resolution 8k --dry-run
+```
+
+The adapter reuses one idempotency key for the automatic HTTP retry. A new
+invocation starts a new paid request. Check History first if a response is lost.
 
 MiniMax's 1500-character cap is below the standard templates' size. Opt in
 with `brief.prompt_mode: "compact"`, `style: "B"`, and `model: "image-01"`.
@@ -619,6 +630,7 @@ so lith substitutes first and says so.
 | `gpt-image-2`, `gpt-image-2-2026-04-21` | constrained pixel range | edges divisible by 16 and ≤3840, ratio `1:3`–`3:1`, 655,360–8,294,400 pixels · `n ≤ 10` |
 | `gpt-image-1.5`, `gpt-image-1`, `gpt-image-1-mini` | fixed pixel sizes | `1024x1024` `1536x1024` `1024x1536` (`auto` is recorded but never sent) · `n ≤ 10` |
 | `image-01` | ratio enum | `1:1` `16:9` `4:3` `3:2` `2:3` `3:4` `9:16` `21:9` · `n ≤ 9` · prompt ≤1500 characters |
+| `nano-banana-3` | ratio enum | `1:1` `2:3` `3:2` `3:4` `4:3` `9:16` `16:9` `21:9` `4:5` `5:4` `1:4` `4:1` `1:8` `8:1` · `n = 1` |
 
 `MODEL_ASPECTS` stores a `ModelCapability` for each row rather than a set.
 Exactly one of `ratio_enum`, `pixel_sizes`, or `pixel_range` is populated;
@@ -757,7 +769,7 @@ uv run pytest -m live_provider -s
 | Layout vocabulary (15 arrangements) | done |
 | Aspect resolution and per-model clamping | done |
 | Published-image aspect check | done |
-| Direct xAI/OpenAI/MiniMax provider layer | done — `lith-press` / `lith.call`; live checks are sampled, not exhaustive |
+| Direct image provider layer | done — `lith-press` / `lith.call`; live checks are sampled, not exhaustive |
 | MiniMax compact prompts | experimental — both initial live samples failed visual copy review |
 | Deterministic SVG text posters | done — optional family B stack/ASCII path; diagrams and portable raster output are outside its scope |
 | Offline provider matrix and clean-install CI | done — explicit live budgets, Python 3.10/3.14, coverage and wheel checks |

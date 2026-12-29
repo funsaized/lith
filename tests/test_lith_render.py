@@ -606,6 +606,13 @@ def test_capability_table_is_a_literal_transcription_of_provider_facts():
         "image-01": ModelCapability(
             ratio_enum=minimax_ratios, n_max=9, prompt_max_chars=1500
         ),
+        "nano-banana-3": ModelCapability(
+            ratio_enum=frozenset({
+                "1:1", "2:3", "3:2", "3:4", "4:3", "9:16", "16:9", "21:9",
+                "4:5", "5:4", "1:4", "4:1", "1:8", "8:1",
+            }),
+            n_max=1,
+        ),
     }
 
     assert MODEL_ASPECTS == expected

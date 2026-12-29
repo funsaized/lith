@@ -174,8 +174,9 @@ def test_plate_cli_emits_an_envelope(path, monkeypatch, capsys):
         "prompt", "negative_prompt", "aspect_ratio", "model", "n", "seed",
         "output_path", "style", "aspect_note", "copy_note", "limit_notes",
     }
-    assert envelope["model"] == json.loads(path.read_text())["model"]
-    assert envelope["n"] == 2
+    recipe = json.loads(path.read_text())
+    assert envelope["model"] == recipe["model"]
+    assert envelope["n"] == recipe["n"]
     # A derived output path is a stem; the extension follows the bytes.
     assert not pathlib.Path(envelope["output_path"]).suffix
 
@@ -366,10 +367,10 @@ def test_sparse_briefs_are_flagged_and_dense_ones_are_not():
 
 
 def test_testbed_output_stems_collide_so_a_sweep_must_isolate_them():
-    """34 recipes share the headline DILL PICKLES; they do not get 34 paths.
+    """Recipes sharing the headline DILL PICKLES can share a destination.
 
     This is `output_path` working as documented, not a bug — but a sweep that
-    publishes them all into one directory keeps 7 files and loses 27, which is
+    publishes them all into one directory keeps just 7 files, which is
     exactly what pushed an earlier harness into bypassing lith-print entirely.
     """
     stems = {

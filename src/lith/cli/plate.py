@@ -53,6 +53,12 @@ def main() -> int:
             "2:1",
             "auto",
             "21:9",
+            "4:5",
+            "5:4",
+            "1:4",
+            "4:1",
+            "1:8",
+            "8:1",
         ],
     )
     parser.add_argument("--headline")
@@ -72,6 +78,7 @@ def main() -> int:
             "gpt-image-1",
             "gpt-image-1-mini",
             "image-01",
+            "nano-banana-3",
         ],
     )
     parser.add_argument("--out", type=pathlib.Path)

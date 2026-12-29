@@ -31,6 +31,7 @@ CAPABILITIES = {
             "tests/test_lith_call.py",
             "tests/test_lith_cli_press.py",
             "tests/test_lith_creds.py",
+            "tests/test_lith_deftrouter.py",
             "tests/test_lith_http.py",
             "tests/test_lith_minimax.py",
             "tests/test_lith_openai.py",

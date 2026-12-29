@@ -56,6 +56,7 @@ src/lith/
 │   ├── http.py          urllib JSON transport and typed provider errors
 │   ├── xai.py           xAI generations adapter
 │   ├── openai.py        OpenAI generations adapter
+│   ├── deftrouter.py    Nano Banana 3 generations adapter
 │   └── minimax.py       MiniMax text-to-image adapter
 ├── data/styles.json     the seven style families
 └── cli/
@@ -415,6 +416,7 @@ the call dispatcher still rejects unknown ids.
 | `gpt-image-2`, `gpt-image-2-2026-04-21` | `pixel_range`: edges ÷16 and ≤3840; ratio `1:3`–`3:1`; 655,360–8,294,400 pixels; `allows_auto=True` | `n_max=10` |
 | `gpt-image-1.5`, `gpt-image-1`, `gpt-image-1-mini` | `pixel_sizes=("1024x1024", "1536x1024", "1024x1536", "auto")` | `n_max=10` |
 | `image-01` | 8-value `ratio_enum` | `n_max=9`, `prompt_max_chars=1500` |
+| `nano-banana-3` | 14 concrete ratios including `1:8` and `8:1` | `n_max=1` |
 
 The xAI 2.0 enum is `1:1`, `3:4`, `4:3`, `9:16`, `16:9`, `2:3`, `3:2`,
 `9:19.5`, `19.5:9`, `9:20`, `20:9`, `1:2`, `2:1`, `auto`. The MiniMax enum
@@ -654,6 +656,7 @@ the selected adapter.
 | xAI | `grok-imagine-image-2.0`, `grok-imagine-image-quality`, `grok-imagine-image` | Sends concrete `aspect_ratio`, optional `resolution`, `n`, and explicit `response_format=b64_json`. |
 | OpenAI | the five `gpt-image-*` ids in `MODEL_ASPECTS` | Sends [`pixel_size`](#pixel_size) as `size`, plus optional quality/background. GPT Image returns `b64_json` without a `response_format` request field. |
 | MiniMax | `image-01` | Sends an enum `aspect_ratio` or explicit `width`/`height`, optional seed, `prompt_optimizer=false`, and `response_format=base64`. |
+| Deftrouter | `nano-banana-3` | Sends one prompt with `aspect_ratio` and `resolution` (1K, 2K, 4K or 8K). Reports unsupported seed, quality, background and negative prompt. |
 
 OpenAI-only controls stay off the uniform dataclass and are keyword arguments
 on `lith.call.openai.build_request` / `generate`:
@@ -731,7 +734,7 @@ resolve_credential(
 
 Searches shell → recipe repository `.env` → `~/.hermes/.env` →
 `~/.hermes/auth.json`; the first usable tier wins. The environment names are
-exactly `XAI_API_KEY`, `OPENAI_API_KEY`, and `MINIMAX_API_KEY`. Tier 4 accepts
+exactly `XAI_API_KEY`, `OPENAI_API_KEY`, `MINIMAX_API_KEY` and `DEFTROUTER_API_KEY`. Tier 4 accepts
 only OAuth entries whose `base_url` matches the provider image API. `Credential`
 holds `provider`, a repr-hidden `secret`, `tier`, `source`, `auth_type`, and
 optional OpenAI organization/project ids; `fingerprint` is an eight-character

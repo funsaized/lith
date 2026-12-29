@@ -99,6 +99,13 @@ _GPT_IMAGE_2_RANGE = PixelSizeRange(
     allows_auto=True,
 )
 MODEL_ASPECTS: dict[str, ModelCapability] = {
+    "nano-banana-3": ModelCapability(
+        ratio_enum=frozenset({
+            "1:1", "2:3", "3:2", "3:4", "4:3", "9:16", "16:9", "21:9",
+            "4:5", "5:4", "1:4", "4:1", "1:8", "8:1",
+        }),
+        n_max=1,
+    ),
     "grok-imagine-image-2.0": ModelCapability(ratio_enum=_XAI_RATIOS, n_max=10),
     "grok-imagine-image-quality": ModelCapability(
         ratio_enum=_XAI_1X_RATIOS, n_max=10

@@ -66,6 +66,7 @@ def test_all_capability_models_map_to_a_provider():
         "gpt-image-1": "openai",
         "gpt-image-1-mini": "openai",
         "image-01": "minimax",
+        "nano-banana-3": "deftrouter",
     }
     assert set(MODEL_PROVIDERS) == set(MODEL_ASPECTS)
     for model, provider in MODEL_PROVIDERS.items():

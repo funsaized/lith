@@ -13,6 +13,7 @@ MODEL_PROVIDERS: dict[str, str] = {
     "gpt-image-1": "openai",
     "gpt-image-1-mini": "openai",
     "image-01": "minimax",
+    "nano-banana-3": "deftrouter",
 }
 
 

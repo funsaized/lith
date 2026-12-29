@@ -94,6 +94,7 @@ harness below requires its own explicit `--live` flag and budget.
 | `test_lith_creds.py` | Four-tier credential resolution, `base_url` validation, `api_key` pool-entry rejection, missing-key message. |
 | `test_lith_http.py` | JSON transport, retry, redaction, and the mapping from HTTP and provider payloads to the error hierarchy. |
 | `test_lith_xai.py` | xAI request body, `storage_options`, `unsupported`, response parsing. |
+| `test_lith_deftrouter.py` | Nano Banana 3 framing, preconditions, prompt preservation, response parsing and retry idempotency. |
 | `test_lith_openai.py` | OpenAI request body, `pixel_size` mapping, provider options, response parsing. |
 | `test_lith_compact.py` | Compact rendering, exact prompt-length boundaries, verbatim copy, unsupported fields/families, CLI pre-spend rejection, and unchanged standard prompts. |
 | `test_lith_minimax.py` | MiniMax request body, `PromptTooLong` precondition, `base_resp` error mapping, width/height fallback. |

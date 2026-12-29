@@ -15,7 +15,7 @@ from lith.cli import press as press_cli
 from lith.cli.press import request_preview
 
 
-PROVIDER_VARIABLES = ("XAI_API_KEY", "OPENAI_API_KEY", "MINIMAX_API_KEY")
+PROVIDER_VARIABLES = ("XAI_API_KEY", "OPENAI_API_KEY", "MINIMAX_API_KEY", "DEFTROUTER_API_KEY")
 
 
 @pytest.fixture(autouse=True)
@@ -178,12 +178,13 @@ def test_auth_reports_every_provider_tier_source_and_fingerprint_without_secrets
         "XAI_API_KEY": "xai-secret",
         "OPENAI_API_KEY": "openai-secret",
         "MINIMAX_API_KEY": "minimax-secret",
+        "DEFTROUTER_API_KEY": "test-only-value",
     }
     (root / ".env").write_text("".join(f"{key}={value}\n" for key, value in secrets.items()))
 
     assert _main(monkeypatch, "--recipe", path, "--auth") == 0
     output = capsys.readouterr().out
-    for provider in ("xai", "openai", "minimax"):
+    for provider in ("xai", "openai", "minimax", "deftrouter"):
         line = next(line for line in output.splitlines() if line.startswith(f"{provider}:"))
         assert "tier 2" in line
         assert str(root / ".env") in line
@@ -450,3 +451,20 @@ def test_check_uses_recipe_count_and_cli_overrides(tmp_path, monkeypatch, capsys
     assert json.loads(capsys.readouterr().out)["route"] == "image_generate"
     assert _main(monkeypatch, "--recipe", path, "--n", "1", "--resolution", "1k", "--check", "--emit-json") == 0
     assert json.loads(capsys.readouterr().out)["route"] == "lith-press"
+
+
+def test_banner_preview_preserves_extreme_aspect_and_shows_paid_resolution(monkeypatch, capsys):
+    path = pathlib.Path(__file__).resolve().parents[1] / "recipes/integration/35-banner.json"
+    assert _main(monkeypatch, "--recipe", path, "--resolution", "8k", "--dry-run") == 0
+    preview = json.loads(capsys.readouterr().out)
+    assert preview["headers"]["Idempotency-Key"] == "<generated per invocation>"
+    assert preview["body"]["aspect_ratio"] == "8:1"
+    assert preview["body"]["resolution"] == "8K"
+    assert preview["body"]["prompt"] == render_prompt(load_recipe(path))["prompt"]
+
+
+def test_new_resolution_tiers_are_not_silently_ignored_by_other_routes(tmp_path, monkeypatch):
+    _, path = _recipe(tmp_path, model="gpt-image-2")
+    with pytest.raises(SystemExit) as exc:
+        _main(monkeypatch, "--recipe", path, "--resolution", "4k", "--dry-run")
+    assert exc.value.code == 2

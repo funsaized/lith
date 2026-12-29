@@ -181,6 +181,7 @@ def request_preview(request: ImageRequest) -> dict[str, Any]:
             "Accept": "application/json",
             "Content-Type": "application/json",
             "Authorization": f"Bearer {REDACTED}",
+            **getattr(adapter, "PREVIEW_HEADERS", {}),
         },
         "body": body,
         "unsupported": unsupported,
@@ -277,7 +278,7 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--recipe", type=pathlib.Path)
     parser.add_argument("--out", type=pathlib.Path, help="Candidate output directory")
     parser.add_argument("--n", type=int, help="Override the recipe candidate count")
-    parser.add_argument("--resolution", choices=["1k", "2k"])
+    parser.add_argument("--resolution", choices=["1k", "2k", "4k", "8k"])
     parser.add_argument("--quality", choices=["low", "medium", "high"])
     parser.add_argument("--seed", type=int)
     mode = parser.add_mutually_exclusive_group()
@@ -318,6 +319,8 @@ def _run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
         parser.error("--recipe is required unless --auth is used")
 
     recipe, rendered, request = _request_from_recipe(args)
+    if args.resolution in ("4k", "8k") and request.model != "nano-banana-3":
+        parser.error("--resolution 4k and 8k require nano-banana-3")
     # Emitted before any branch: --check and --dry-run are how a caller
     # inspects the plan, and a substitution is part of the plan.
     notes = render_notes(rendered)

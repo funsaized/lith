@@ -25,6 +25,7 @@ PROVIDERS: dict[str, _Provider] = {
     "xai": _Provider("XAI_API_KEY", "https://api.x.ai/v1"),
     "openai": _Provider("OPENAI_API_KEY", "https://api.openai.com/v1"),
     "minimax": _Provider("MINIMAX_API_KEY", "https://api.minimax.io/v1"),
+    "deftrouter": _Provider("DEFTROUTER_API_KEY", "https://api.deftrouter.com/v1"),
 }
 
 
